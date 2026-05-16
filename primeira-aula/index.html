@@ -1,0 +1,2785 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>StudyFlow — Notas de Aula</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f5f2ee;
+        --bg2: #ede9e3;
+        --bg3: #e3ddd5;
+        --surface: #ffffff;
+        --surface2: #faf8f5;
+        --border: #d8d2c8;
+        --text: #1a1714;
+        --text2: #5a5450;
+        --text3: #9a908a;
+        --accent: #c1440e;
+        --accent2: #e05a28;
+        --accent-soft: rgba(193, 68, 14, 0.08);
+        --accent-soft2: rgba(193, 68, 14, 0.15);
+        --green: #2a7d4f;
+        --green-soft: rgba(42, 125, 79, 0.1);
+        --blue: #1a5fa8;
+        --blue-soft: rgba(26, 95, 168, 0.1);
+        --yellow: #c49a00;
+        --yellow-soft: rgba(196, 154, 0, 0.1);
+        --shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        --shadow-md: 0 4px 24px rgba(0, 0, 0, 0.1);
+        --shadow-lg: 0 8px 40px rgba(0, 0, 0, 0.14);
+        --radius: 12px;
+        --radius-sm: 8px;
+        --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        --sidebar-w: 280px;
+      }
+      [data-theme="dark"] {
+        --bg: #111210;
+        --bg2: #191917;
+        --bg3: #222220;
+        --surface: #1e1e1b;
+        --surface2: #252522;
+        --border: #333330;
+        --text: #f0ede8;
+        --text2: #9a9690;
+        --text3: #5a5650;
+        --accent: #e0622a;
+        --accent2: #f07840;
+        --accent-soft: rgba(224, 98, 42, 0.1);
+        --accent-soft2: rgba(224, 98, 42, 0.18);
+        --green: #3a9d6a;
+        --green-soft: rgba(58, 157, 106, 0.12);
+        --blue: #4a8fd8;
+        --blue-soft: rgba(74, 143, 216, 0.12);
+        --yellow: #d4aa20;
+        --yellow-soft: rgba(212, 170, 32, 0.12);
+        --shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+        --shadow-md: 0 4px 24px rgba(0, 0, 0, 0.4);
+        --shadow-lg: 0 8px 40px rgba(0, 0, 0, 0.5);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: "DM Sans", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        display: flex;
+        height: 100vh;
+        overflow: hidden;
+        transition:
+          background var(--transition),
+          color var(--transition);
+      }
+
+      /* ── SIDEBAR ── */
+      .sidebar {
+        width: var(--sidebar-w);
+        min-width: var(--sidebar-w);
+        background: var(--surface);
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        overflow: hidden;
+        transition:
+          width var(--transition),
+          min-width var(--transition),
+          background var(--transition);
+        position: relative;
+        z-index: 10;
+      }
+      .sidebar.collapsed {
+        width: 64px;
+        min-width: 64px;
+      }
+
+      .sidebar-logo {
+        padding: 20px 18px 16px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-bottom: 1px solid var(--border);
+      }
+      .logo-icon {
+        width: 36px;
+        height: 36px;
+        background: var(--accent);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        font-size: 18px;
+      }
+      .logo-text {
+        font-family: "Syne", sans-serif;
+        font-weight: 800;
+        font-size: 18px;
+        letter-spacing: -0.5px;
+        white-space: nowrap;
+        overflow: hidden;
+        transition: opacity var(--transition);
+      }
+      .sidebar.collapsed .logo-text {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .sidebar-search {
+        padding: 12px 12px 8px;
+        border-bottom: 1px solid var(--border);
+      }
+      .search-box {
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 10px;
+        transition:
+          border-color var(--transition),
+          background var(--transition);
+        cursor: text;
+        overflow: hidden;
+      }
+      .search-box:focus-within {
+        border-color: var(--accent);
+        background: var(--surface);
+      }
+      .search-box svg {
+        color: var(--text3);
+        flex-shrink: 0;
+      }
+      .search-box input {
+        border: none;
+        background: transparent;
+        font-family: "DM Sans", sans-serif;
+        font-size: 13px;
+        color: var(--text);
+        outline: none;
+        width: 100%;
+        white-space: nowrap;
+      }
+      .search-box input::placeholder {
+        color: var(--text3);
+      }
+      .sidebar.collapsed .sidebar-search {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .sidebar-section-title {
+        font-family: "Syne", sans-serif;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        color: var(--text3);
+        padding: 12px 16px 4px;
+        white-space: nowrap;
+        overflow: hidden;
+        transition: opacity var(--transition);
+      }
+      .sidebar.collapsed .sidebar-section-title {
+        opacity: 0;
+      }
+
+      .courses-list {
+        flex: 1;
+        overflow-y: auto;
+        padding: 4px 8px 8px;
+        scrollbar-width: thin;
+        scrollbar-color: var(--border) transparent;
+      }
+
+      .course-item {
+        border-radius: var(--radius-sm);
+        margin-bottom: 2px;
+        overflow: hidden;
+      }
+      .course-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 8px;
+        cursor: pointer;
+        border-radius: var(--radius-sm);
+        transition: background var(--transition);
+        position: relative;
+      }
+      .course-header:hover {
+        background: var(--bg2);
+      }
+      .course-header.active {
+        background: var(--accent-soft2);
+      }
+      .course-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+      .course-name {
+        font-size: 13px;
+        font-weight: 500;
+        flex: 1;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        transition: opacity var(--transition);
+      }
+      .sidebar.collapsed .course-name {
+        opacity: 0;
+      }
+      .course-arrow {
+        color: var(--text3);
+        transition:
+          transform var(--transition),
+          opacity var(--transition);
+        flex-shrink: 0;
+      }
+      .sidebar.collapsed .course-arrow {
+        opacity: 0;
+      }
+      .course-item.open .course-arrow {
+        transform: rotate(90deg);
+      }
+
+      .notes-list {
+        display: none;
+        padding-left: 24px;
+        padding-bottom: 4px;
+      }
+      .course-item.open .notes-list {
+        display: block;
+      }
+      .sidebar.collapsed .notes-list {
+        display: none !important;
+      }
+
+      .note-link {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 8px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 12.5px;
+        color: var(--text2);
+        transition:
+          background var(--transition),
+          color var(--transition);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .note-link:hover {
+        background: var(--bg2);
+        color: var(--text);
+      }
+      .note-link.active {
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-weight: 500;
+      }
+      .note-link svg {
+        flex-shrink: 0;
+      }
+
+      .sidebar-bottom {
+        padding: 8px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .sb-btn {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 8px;
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        transition: background var(--transition);
+        font-size: 13px;
+        color: var(--text2);
+        border: none;
+        background: transparent;
+        width: 100%;
+        text-align: left;
+        font-family: "DM Sans", sans-serif;
+      }
+      .sb-btn:hover {
+        background: var(--bg2);
+        color: var(--text);
+      }
+      .sb-btn svg {
+        flex-shrink: 0;
+      }
+      .sb-btn span {
+        white-space: nowrap;
+        overflow: hidden;
+        transition: opacity var(--transition);
+      }
+      .sidebar.collapsed .sb-btn span {
+        opacity: 0;
+      }
+
+      .collapse-btn {
+        position: absolute;
+        top: 20px;
+        right: -13px;
+        width: 26px;
+        height: 26px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 20;
+        transition:
+          background var(--transition),
+          box-shadow var(--transition);
+        color: var(--text2);
+      }
+      .collapse-btn:hover {
+        background: var(--bg2);
+        box-shadow: var(--shadow);
+      }
+
+      /* ── MAIN ── */
+      .main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        background: var(--bg);
+        transition: background var(--transition);
+      }
+
+      /* ── TOPBAR ── */
+      .topbar {
+        height: 56px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 20px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        flex-shrink: 0;
+        transition: background var(--transition);
+      }
+      .topbar-breadcrumb {
+        font-size: 13px;
+        color: var(--text3);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex: 1;
+      }
+      .bc-sep {
+        opacity: 0.4;
+      }
+      .bc-current {
+        color: var(--text);
+        font-weight: 500;
+      }
+
+      .topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .icon-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: var(--radius-sm);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        border: none;
+        background: transparent;
+        color: var(--text2);
+        transition:
+          background var(--transition),
+          color var(--transition);
+        position: relative;
+      }
+      .icon-btn:hover {
+        background: var(--bg2);
+        color: var(--text);
+      }
+      .icon-btn.active {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+      .icon-btn .tooltip {
+        position: absolute;
+        bottom: calc(100% + 6px);
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--text);
+        color: var(--bg);
+        font-size: 11px;
+        padding: 4px 8px;
+        border-radius: 4px;
+        white-space: nowrap;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.15s;
+      }
+      .icon-btn:hover .tooltip {
+        opacity: 1;
+      }
+
+      .divider-v {
+        width: 1px;
+        height: 20px;
+        background: var(--border);
+        margin: 0 2px;
+      }
+
+      /* ── EDITOR AREA ── */
+      .editor-area {
+        flex: 1;
+        display: flex;
+        overflow: hidden;
+      }
+
+      /* ── WELCOME SCREEN ── */
+      .welcome-screen {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 24px;
+        padding: 40px;
+        text-align: center;
+      }
+      .welcome-icon {
+        width: 72px;
+        height: 72px;
+        background: var(--accent-soft);
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 36px;
+      }
+      .welcome-title {
+        font-family: "Syne", sans-serif;
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+      }
+      .welcome-sub {
+        font-size: 15px;
+        color: var(--text2);
+        max-width: 360px;
+        line-height: 1.6;
+      }
+      .welcome-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .btn-primary {
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        border-radius: var(--radius-sm);
+        padding: 10px 20px;
+        font-family: "DM Sans", sans-serif;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition:
+          background var(--transition),
+          transform var(--transition),
+          box-shadow var(--transition);
+      }
+      .btn-primary:hover {
+        background: var(--accent2);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 16px rgba(193, 68, 14, 0.3);
+      }
+      .btn-secondary {
+        background: var(--bg2);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 10px 20px;
+        font-family: "DM Sans", sans-serif;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background var(--transition);
+      }
+      .btn-secondary:hover {
+        background: var(--bg3);
+      }
+
+      /* ── NOTE EDITOR ── */
+      .note-editor {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .editor-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        padding: 8px 16px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        flex-shrink: 0;
+        flex-wrap: wrap;
+        transition: background var(--transition);
+      }
+      .toolbar-group {
+        display: flex;
+        align-items: center;
+        gap: 1px;
+      }
+      .toolbar-group + .toolbar-group {
+        margin-left: 4px;
+        padding-left: 4px;
+        border-left: 1px solid var(--border);
+      }
+      .tb-btn {
+        width: 30px;
+        height: 28px;
+        border: none;
+        background: transparent;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        color: var(--text2);
+        font-size: 13px;
+        font-family: "DM Sans", sans-serif;
+        font-weight: 700;
+        transition:
+          background var(--transition),
+          color var(--transition);
+      }
+      .tb-btn:hover {
+        background: var(--bg2);
+        color: var(--text);
+      }
+      .tb-btn.active {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      .note-title-wrap {
+        padding: 28px 40px 12px;
+        border-bottom: 1px solid transparent;
+        background: var(--surface);
+        transition: background var(--transition);
+      }
+      .note-subject-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        padding: 3px 10px;
+        border-radius: 20px;
+        margin-bottom: 10px;
+        text-transform: uppercase;
+      }
+      .note-title-input {
+        width: 100%;
+        border: none;
+        background: transparent;
+        font-family: "Syne", sans-serif;
+        font-size: 32px;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+        color: var(--text);
+        outline: none;
+        line-height: 1.2;
+      }
+      .note-title-input::placeholder {
+        color: var(--text3);
+      }
+      .note-meta {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-top: 8px;
+        font-size: 12px;
+        color: var(--text3);
+      }
+      .note-meta span {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .note-body {
+        flex: 1;
+        display: flex;
+        overflow: hidden;
+        background: var(--surface);
+        transition: background var(--transition);
+      }
+      .editor-content {
+        flex: 1;
+        padding: 20px 40px 40px;
+        overflow-y: auto;
+        outline: none;
+        font-size: 15px;
+        line-height: 1.75;
+        color: var(--text);
+        scrollbar-width: thin;
+        scrollbar-color: var(--border) transparent;
+        min-height: 200px;
+      }
+      .editor-content:empty::before {
+        content: attr(data-placeholder);
+        color: var(--text3);
+        pointer-events: none;
+      }
+
+      /* Rich text styles */
+      .editor-content h1 {
+        font-family: "Syne", sans-serif;
+        font-size: 26px;
+        font-weight: 700;
+        letter-spacing: -0.3px;
+        margin: 20px 0 8px;
+      }
+      .editor-content h2 {
+        font-family: "Syne", sans-serif;
+        font-size: 20px;
+        font-weight: 600;
+        margin: 18px 0 6px;
+      }
+      .editor-content h3 {
+        font-family: "Syne", sans-serif;
+        font-size: 16px;
+        font-weight: 600;
+        margin: 14px 0 4px;
+      }
+      .editor-content p {
+        margin: 0 0 8px;
+      }
+      .editor-content ul,
+      .editor-content ol {
+        padding-left: 24px;
+        margin-bottom: 8px;
+      }
+      .editor-content li {
+        margin-bottom: 4px;
+      }
+      .editor-content blockquote {
+        border-left: 3px solid var(--accent);
+        padding: 8px 16px;
+        margin: 12px 0;
+        background: var(--accent-soft);
+        border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+        color: var(--text2);
+        font-style: italic;
+      }
+      .editor-content code {
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        padding: 1px 6px;
+        font-family: "Courier New", monospace;
+        font-size: 13px;
+      }
+      .editor-content pre {
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 16px;
+        margin: 12px 0;
+        overflow-x: auto;
+      }
+      .editor-content pre code {
+        background: none;
+        border: none;
+        padding: 0;
+      }
+      .editor-content mark {
+        background: rgba(255, 220, 0, 0.35);
+        padding: 1px 2px;
+        border-radius: 2px;
+      }
+      .editor-content a {
+        color: var(--accent);
+        text-decoration: underline;
+      }
+      .editor-content hr {
+        border: none;
+        border-top: 1px solid var(--border);
+        margin: 20px 0;
+      }
+      .editor-content table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 12px 0;
+      }
+      .editor-content th,
+      .editor-content td {
+        border: 1px solid var(--border);
+        padding: 8px 12px;
+        text-align: left;
+        font-size: 14px;
+      }
+      .editor-content th {
+        background: var(--bg2);
+        font-weight: 600;
+      }
+      .editor-content input[type="checkbox"] {
+        margin-right: 6px;
+        accent-color: var(--accent);
+      }
+
+      /* ── RIGHT PANEL ── */
+      .right-panel {
+        width: 260px;
+        min-width: 260px;
+        background: var(--surface2);
+        border-left: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+        transition:
+          width var(--transition),
+          min-width var(--transition),
+          background var(--transition);
+        scrollbar-width: thin;
+        scrollbar-color: var(--border) transparent;
+      }
+      .right-panel.hidden {
+        width: 0;
+        min-width: 0;
+        overflow: hidden;
+      }
+
+      .rp-section {
+        padding: 16px 14px;
+        border-bottom: 1px solid var(--border);
+      }
+      .rp-title {
+        font-family: "Syne", sans-serif;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: var(--text3);
+        margin-bottom: 10px;
+      }
+
+      .tag-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 3px 10px;
+        font-size: 11.5px;
+        color: var(--text2);
+        cursor: pointer;
+        transition:
+          background var(--transition),
+          color var(--transition),
+          border-color var(--transition);
+      }
+      .tag:hover {
+        background: var(--bg3);
+        color: var(--text);
+      }
+      .tag.active {
+        background: var(--accent-soft);
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .tag-add-btn {
+        background: transparent;
+        border: 1px dashed var(--border);
+        border-radius: 20px;
+        padding: 3px 10px;
+        font-size: 11.5px;
+        color: var(--text3);
+        cursor: pointer;
+        transition:
+          border-color var(--transition),
+          color var(--transition);
+        font-family: "DM Sans", sans-serif;
+      }
+      .tag-add-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      .priority-row {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 8px;
+      }
+      .priority-badge {
+        flex: 1;
+        text-align: center;
+        padding: 5px 4px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: all var(--transition);
+      }
+      .priority-badge.low {
+        background: var(--green-soft);
+        color: var(--green);
+      }
+      .priority-badge.med {
+        background: var(--yellow-soft);
+        color: var(--yellow);
+      }
+      .priority-badge.high {
+        background: rgba(193, 68, 14, 0.1);
+        color: var(--accent);
+      }
+      .priority-badge.sel {
+        border-color: currentColor;
+        box-shadow: 0 0 0 1px currentColor inset;
+      }
+
+      .progress-row {
+        margin-bottom: 8px;
+      }
+      .progress-label {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12px;
+        color: var(--text2);
+        margin-bottom: 6px;
+      }
+      .progress-bar {
+        height: 6px;
+        background: var(--bg3);
+        border-radius: 3px;
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        background: var(--accent);
+        border-radius: 3px;
+        transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .tasks-list {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .task-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        font-size: 12.5px;
+        color: var(--text2);
+        cursor: pointer;
+        padding: 3px 0;
+      }
+      .task-item input[type="checkbox"] {
+        margin-top: 2px;
+        accent-color: var(--accent);
+        cursor: pointer;
+      }
+      .task-item .task-text {
+        flex: 1;
+        line-height: 1.4;
+      }
+      .task-item .task-text.done {
+        text-decoration: line-through;
+        opacity: 0.5;
+      }
+      .task-add {
+        display: flex;
+        gap: 5px;
+        margin-top: 6px;
+      }
+      .task-add input {
+        flex: 1;
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 5px 8px;
+        font-size: 12px;
+        color: var(--text);
+        font-family: "DM Sans", sans-serif;
+        outline: none;
+        transition: border-color var(--transition);
+      }
+      .task-add input:focus {
+        border-color: var(--accent);
+      }
+      .task-add button {
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        width: 28px;
+        cursor: pointer;
+        font-size: 16px;
+        transition: background var(--transition);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .task-add button:hover {
+        background: var(--accent2);
+      }
+
+      .toc-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .toc-item {
+        font-size: 12.5px;
+        color: var(--text2);
+        padding: 3px 6px;
+        border-radius: 5px;
+        cursor: pointer;
+        transition:
+          background var(--transition),
+          color var(--transition);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .toc-item:hover {
+        background: var(--bg3);
+        color: var(--text);
+      }
+      .toc-item.h2 {
+        padding-left: 14px;
+        font-size: 12px;
+      }
+      .toc-item.h3 {
+        padding-left: 22px;
+        font-size: 11.5px;
+        color: var(--text3);
+      }
+
+      .word-stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+      .stat-box {
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 8px 10px;
+      }
+      .stat-num {
+        font-family: "Syne", sans-serif;
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--text);
+      }
+      .stat-label {
+        font-size: 10px;
+        color: var(--text3);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      /* ── MODALS ── */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.4);
+        backdrop-filter: blur(4px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s;
+      }
+      .modal-overlay.open {
+        opacity: 1;
+        pointer-events: all;
+      }
+      .modal {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        box-shadow: var(--shadow-lg);
+        width: 440px;
+        max-width: 94vw;
+        padding: 28px;
+        transform: translateY(16px) scale(0.97);
+        transition:
+          transform 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+          background var(--transition);
+      }
+      .modal-overlay.open .modal {
+        transform: translateY(0) scale(1);
+      }
+      .modal-title {
+        font-family: "Syne", sans-serif;
+        font-size: 20px;
+        font-weight: 700;
+        margin-bottom: 20px;
+      }
+      .modal-field {
+        margin-bottom: 14px;
+      }
+      .modal-label {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--text2);
+        margin-bottom: 5px;
+        display: block;
+      }
+      .modal-input {
+        width: 100%;
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 9px 12px;
+        font-family: "DM Sans", sans-serif;
+        font-size: 14px;
+        color: var(--text);
+        outline: none;
+        transition: border-color var(--transition);
+      }
+      .modal-input:focus {
+        border-color: var(--accent);
+      }
+      .color-picker-row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .color-dot {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        cursor: pointer;
+        border: 2px solid transparent;
+        transition:
+          transform var(--transition),
+          border-color var(--transition);
+      }
+      .color-dot:hover {
+        transform: scale(1.15);
+      }
+      .color-dot.sel {
+        border-color: var(--text);
+      }
+      .modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 20px;
+      }
+
+      /* ── TOAST ── */
+      .toast-container {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        z-index: 2000;
+      }
+      .toast {
+        background: var(--text);
+        color: var(--bg);
+        padding: 10px 16px;
+        border-radius: var(--radius-sm);
+        font-size: 13px;
+        font-weight: 500;
+        box-shadow: var(--shadow-md);
+        transform: translateX(120%);
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        max-width: 300px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .toast.show {
+        transform: translateX(0);
+      }
+      .toast.success::before {
+        content: "✓";
+        color: #4caf50;
+        font-weight: 700;
+      }
+      .toast.error::before {
+        content: "✕";
+        color: #f44336;
+      }
+      .toast.info::before {
+        content: "ℹ";
+        color: #2196f3;
+      }
+
+      /* ── FOCUS MODE ── */
+      body.focus-mode .sidebar,
+      body.focus-mode .topbar,
+      body.focus-mode .editor-toolbar,
+      body.focus-mode .right-panel {
+        display: none !important;
+      }
+      body.focus-mode .note-editor {
+        background: var(--bg);
+      }
+      body.focus-mode .note-title-wrap {
+        padding: 60px 15% 12px;
+      }
+      body.focus-mode .editor-content {
+        padding: 20px 15% 60px;
+        font-size: 17px;
+      }
+
+      /* ── EMPTY STATE ── */
+      .no-notes {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 20px;
+        text-align: center;
+        color: var(--text3);
+        gap: 8px;
+      }
+      .no-notes svg {
+        opacity: 0.4;
+      }
+      .no-notes p {
+        font-size: 13px;
+      }
+
+      /* ── SCROLLBARS ── */
+      ::-webkit-scrollbar {
+        width: 5px;
+        height: 5px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--border);
+        border-radius: 3px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: var(--text3);
+      }
+
+      /* ── MISC ── */
+      .hidden {
+        display: none !important;
+      }
+      select.modal-input {
+        appearance: none;
+        cursor: pointer;
+      }
+
+      /* ── CONTEXT MENU ── */
+      .ctx-menu {
+        position: fixed;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        box-shadow: var(--shadow-md);
+        padding: 4px;
+        z-index: 3000;
+        min-width: 160px;
+        display: none;
+      }
+      .ctx-menu.open {
+        display: block;
+      }
+      .ctx-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 10px;
+        font-size: 13px;
+        color: var(--text2);
+        border-radius: 6px;
+        cursor: pointer;
+        transition:
+          background var(--transition),
+          color var(--transition);
+      }
+      .ctx-item:hover {
+        background: var(--bg2);
+        color: var(--text);
+      }
+      .ctx-item.danger:hover {
+        background: rgba(193, 68, 14, 0.1);
+        color: var(--accent);
+      }
+      .ctx-sep {
+        height: 1px;
+        background: var(--border);
+        margin: 3px 0;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+      }
+      .autosave-dot {
+        width: 6px;
+        height: 6px;
+        background: var(--green);
+        border-radius: 50%;
+        display: inline-block;
+      }
+      .autosave-dot.saving {
+        animation: pulse 1s infinite;
+        background: var(--yellow);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <button class="collapse-btn" id="collapseBtn" title="Recolher">
+        <svg
+          width="12"
+          height="12"
+          viewBox="0 0 12 12"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        >
+          <path d="M7 2L3 6l4 4" />
+        </svg>
+      </button>
+
+      <div class="sidebar-logo">
+        <div class="logo-icon">📚</div>
+        <div class="logo-text">StudyFlow</div>
+      </div>
+
+      <div class="sidebar-search">
+        <div class="search-box">
+          <svg
+            width="13"
+            height="13"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <circle cx="7" cy="7" r="5" />
+            <path d="M11.5 11.5L15 15" />
+          </svg>
+          <input type="text" id="searchInput" placeholder="Buscar notas..." />
+        </div>
+      </div>
+
+      <div class="sidebar-section-title">Cursos</div>
+      <div class="courses-list" id="coursesList"></div>
+
+      <div class="sidebar-bottom">
+        <button class="sb-btn" id="newCourseBtn">
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          >
+            <path d="M8 1v14M1 8h14" />
+          </svg>
+          <span>Novo Curso</span>
+        </button>
+        <button class="sb-btn" id="exportBtn">
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          >
+            <path d="M2 10v4h12v-4M8 1v9M5 7l3 3 3-3" />
+          </svg>
+          <span>Exportar</span>
+        </button>
+        <button class="sb-btn" id="statsBtn">
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          >
+            <path d="M2 14V8M6 14V5M10 14V9M14 14V2" />
+          </svg>
+          <span>Estatísticas</span>
+        </button>
+        <button class="sb-btn" id="themeBtn">
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            id="themeIcon"
+          >
+            <path
+              d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3M8 5a3 3 0 100 6 3 3 0 000-6z"
+            />
+          </svg>
+          <span id="themeLabel">Modo Escuro</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+      <!-- TOPBAR -->
+      <div class="topbar">
+        <div class="topbar-breadcrumb" id="breadcrumb">
+          <span>StudyFlow</span>
+        </div>
+        <div class="topbar-actions">
+          <span class="autosave-dot" id="autosaveDot" title="Salvo"></span>
+          <div class="divider-v"></div>
+          <button class="icon-btn" id="newNoteBtn" title="Nova Nota">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            >
+              <path d="M8 1v14M1 8h14" />
+            </svg>
+            <span class="tooltip">Nova Nota</span>
+          </button>
+          <button class="icon-btn" id="focusBtn" title="Modo Foco">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            >
+              <path d="M1 5V2h3M12 2h3v3M1 11v3h3M12 14h3v-3" />
+            </svg>
+            <span class="tooltip">Modo Foco</span>
+          </button>
+          <button class="icon-btn active" id="panelBtn">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            >
+              <rect x="1" y="1" width="14" height="14" rx="2" />
+              <path d="M10 1v14" />
+            </svg>
+            <span class="tooltip">Painel Lateral</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- EDITOR AREA -->
+      <div class="editor-area" id="editorArea">
+        <!-- WELCOME SCREEN -->
+        <div class="welcome-screen" id="welcomeScreen">
+          <div class="welcome-icon">📖</div>
+          <div>
+            <div class="welcome-title">Suas Notas de Aula</div>
+            <div class="welcome-sub">
+              Organize, escreva e revise com estilo. Crie seu primeiro curso e
+              comece a anotar.
+            </div>
+          </div>
+          <div class="welcome-actions">
+            <button class="btn-primary" id="welcomeNewCourse">
+              + Criar Curso
+            </button>
+            <button class="btn-secondary" id="welcomeNewNote">
+              Nova Nota Rápida
+            </button>
+          </div>
+        </div>
+
+        <!-- NOTE EDITOR (hidden initially) -->
+        <div class="note-editor hidden" id="noteEditor">
+          <!-- TOOLBAR -->
+          <div class="editor-toolbar">
+            <div class="toolbar-group">
+              <button class="tb-btn" data-cmd="bold" title="Negrito">
+                <b>B</b>
+              </button>
+              <button class="tb-btn" data-cmd="italic" title="Itálico">
+                <i>I</i>
+              </button>
+              <button class="tb-btn" data-cmd="underline" title="Sublinhado">
+                <u>U</u>
+              </button>
+              <button class="tb-btn" data-cmd="strikeThrough" title="Tachado">
+                <s>S</s>
+              </button>
+            </div>
+            <div class="toolbar-group">
+              <button
+                class="tb-btn"
+                data-cmd="formatBlock"
+                data-val="h1"
+                title="Título 1"
+                style="font-size: 11px; width: 36px"
+              >
+                H1
+              </button>
+              <button
+                class="tb-btn"
+                data-cmd="formatBlock"
+                data-val="h2"
+                title="Título 2"
+                style="font-size: 11px; width: 36px"
+              >
+                H2
+              </button>
+              <button
+                class="tb-btn"
+                data-cmd="formatBlock"
+                data-val="h3"
+                title="Título 3"
+                style="font-size: 11px; width: 36px"
+              >
+                H3
+              </button>
+            </div>
+            <div class="toolbar-group">
+              <button
+                class="tb-btn"
+                data-cmd="insertUnorderedList"
+                title="Lista"
+              >
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                >
+                  <circle
+                    cx="2"
+                    cy="4"
+                    r="1"
+                    fill="currentColor"
+                    stroke="none"
+                  />
+                  <circle
+                    cx="2"
+                    cy="9"
+                    r="1"
+                    fill="currentColor"
+                    stroke="none"
+                  />
+                  <circle
+                    cx="2"
+                    cy="14"
+                    r="1"
+                    fill="currentColor"
+                    stroke="none"
+                  />
+                  <path d="M5 4h9M5 9h9M5 14h9" />
+                </svg>
+              </button>
+              <button
+                class="tb-btn"
+                data-cmd="insertOrderedList"
+                title="Lista Numerada"
+              >
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                >
+                  <path d="M5 4h9M5 9h9M5 14h9" />
+                  <text x="0" y="5" font-size="5" fill="currentColor">1</text>
+                </svg>
+              </button>
+              <button
+                class="tb-btn"
+                data-cmd="formatBlock"
+                data-val="blockquote"
+                title="Citação"
+              >
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 16 16"
+                  fill="currentColor"
+                >
+                  <path d="M3 4h2v4H3zm5 0h2v4H8z" opacity=".5" />
+                  <path
+                    d="M1 2v7a4 4 0 004 4h.5V11H5a2 2 0 01-2-2V7h2V2H1zm8 0v7a4 4 0 004 4h.5V11H13a2 2 0 01-2-2V7h2V2H9z"
+                  />
+                </svg>
+              </button>
+            </div>
+            <div class="toolbar-group">
+              <button
+                class="tb-btn"
+                data-cmd="formatBlock"
+                data-val="pre"
+                title="Código"
+              >
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                >
+                  <path d="M5 4L1 8l4 4M11 4l4 4-4 4" />
+                </svg>
+              </button>
+              <button
+                class="tb-btn"
+                data-cmd="hiliteColor"
+                data-val="#FFFF00"
+                title="Destacar"
+                style="font-size: 16px"
+              >
+                ▓
+              </button>
+              <button class="tb-btn" id="insertTableBtn" title="Tabela">
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                >
+                  <rect x="1" y="1" width="14" height="14" rx="1" />
+                  <path d="M1 6h14M1 11h14M6 1v14M11 1v14" />
+                </svg>
+              </button>
+              <button class="tb-btn" id="insertChecklistBtn" title="Checklist">
+                ☑
+              </button>
+              <button class="tb-btn" id="insertHrBtn" title="Separador">
+                —
+              </button>
+            </div>
+            <div class="toolbar-group">
+              <button class="tb-btn" data-cmd="justifyLeft" title="Esquerda">
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 14 14"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                >
+                  <path d="M0 2h14M0 6h9M0 10h14M0 13h9" />
+                </svg>
+              </button>
+              <button class="tb-btn" data-cmd="justifyCenter" title="Centro">
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 14 14"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                >
+                  <path d="M0 2h14M2.5 6h9M0 10h14M2.5 13h9" />
+                </svg>
+              </button>
+            </div>
+            <div class="toolbar-group">
+              <button class="tb-btn" data-cmd="undo" title="Desfazer">↩</button>
+              <button class="tb-btn" data-cmd="redo" title="Refazer">↪</button>
+            </div>
+          </div>
+
+          <!-- NOTE TITLE -->
+          <div class="note-title-wrap">
+            <div class="note-subject-tag" id="noteSubjectTag"></div>
+            <input
+              type="text"
+              class="note-title-input"
+              id="noteTitleInput"
+              placeholder="Título da aula..."
+            />
+            <div class="note-meta">
+              <span>
+                <svg
+                  width="11"
+                  height="11"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <rect x="1" y="2" width="14" height="13" rx="2" />
+                  <path d="M1 7h14M5 1v3M11 1v3" />
+                </svg>
+                <span id="noteDate">—</span>
+              </span>
+              <span>
+                <svg
+                  width="11"
+                  height="11"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <circle cx="8" cy="8" r="7" />
+                  <path d="M8 4v5l3 2" />
+                </svg>
+                <span id="noteReadTime">0 min de leitura</span>
+              </span>
+              <span>
+                <div class="autosave-dot" id="autosaveDot2"></div>
+                <span id="autosaveLabel">Salvo</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- BODY -->
+          <div class="note-body">
+            <div
+              class="editor-content"
+              id="editorContent"
+              contenteditable="true"
+              data-placeholder="Comece a digitar sua aula... Use / para comandos rápidos"
+            ></div>
+          </div>
+        </div>
+
+        <!-- RIGHT PANEL -->
+        <div class="right-panel" id="rightPanel">
+          <!-- TAGS -->
+          <div class="rp-section">
+            <div class="rp-title">Tags</div>
+            <div class="tag-list" id="tagList">
+              <button class="tag-add-btn" id="addTagBtn">+ Tag</button>
+            </div>
+          </div>
+
+          <!-- PRIORITY -->
+          <div class="rp-section">
+            <div class="rp-title">Prioridade</div>
+            <div class="priority-row">
+              <div class="priority-badge low" data-pri="low">Baixa</div>
+              <div class="priority-badge med" data-pri="med">Média</div>
+              <div class="priority-badge high" data-pri="high">Alta</div>
+            </div>
+          </div>
+
+          <!-- PROGRESS -->
+          <div class="rp-section">
+            <div class="rp-title">Progresso do Curso</div>
+            <div class="progress-row">
+              <div class="progress-label">
+                <span id="progressLabel">0%</span
+                ><span id="progressCount"></span>
+              </div>
+              <div class="progress-bar">
+                <div
+                  class="progress-fill"
+                  id="progressFill"
+                  style="width: 0%"
+                ></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TASKS -->
+          <div class="rp-section">
+            <div class="rp-title">Tarefas da Aula</div>
+            <div class="tasks-list" id="tasksList"></div>
+            <div class="task-add">
+              <input type="text" id="taskInput" placeholder="Nova tarefa..." />
+              <button id="taskAddBtn">+</button>
+            </div>
+          </div>
+
+          <!-- TOC -->
+          <div class="rp-section">
+            <div class="rp-title">Índice</div>
+            <ul class="toc-list" id="tocList"></ul>
+          </div>
+
+          <!-- STATS -->
+          <div class="rp-section">
+            <div class="rp-title">Estatísticas</div>
+            <div class="word-stats">
+              <div class="stat-box">
+                <div class="stat-num" id="statWords">0</div>
+                <div class="stat-label">Palavras</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-num" id="statChars">0</div>
+                <div class="stat-label">Caracteres</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-num" id="statLines">0</div>
+                <div class="stat-label">Linhas</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-num" id="statParas">0</div>
+                <div class="stat-label">Parágrafos</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- MODAL: NOVO CURSO -->
+    <div class="modal-overlay" id="newCourseModal">
+      <div class="modal">
+        <div class="modal-title">Novo Curso</div>
+        <div class="modal-field">
+          <label class="modal-label">Nome do Curso</label>
+          <input
+            class="modal-input"
+            id="courseNameInput"
+            placeholder="Ex: Cálculo I, Programação Python..."
+          />
+        </div>
+        <div class="modal-field">
+          <label class="modal-label">Cor do Curso</label>
+          <div class="color-picker-row" id="colorPicker"></div>
+        </div>
+        <div class="modal-field">
+          <label class="modal-label">Emoji / Ícone</label>
+          <input
+            class="modal-input"
+            id="courseEmojiInput"
+            placeholder="📐"
+            maxlength="4"
+          />
+        </div>
+        <div class="modal-actions">
+          <button class="btn-secondary" id="cancelCourseBtn">Cancelar</button>
+          <button class="btn-primary" id="saveCourseBtn">Criar Curso</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: NOVA NOTA -->
+    <div class="modal-overlay" id="newNoteModal">
+      <div class="modal">
+        <div class="modal-title">Nova Nota</div>
+        <div class="modal-field">
+          <label class="modal-label">Título da Aula</label>
+          <input
+            class="modal-input"
+            id="noteNameInput"
+            placeholder="Ex: Aula 01 — Introdução..."
+          />
+        </div>
+        <div class="modal-field">
+          <label class="modal-label">Curso</label>
+          <select class="modal-input" id="noteCourseSelect"></select>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-secondary" id="cancelNoteBtn">Cancelar</button>
+          <button class="btn-primary" id="saveNoteBtn">Criar Nota</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTEXT MENU -->
+    <div class="ctx-menu" id="ctxMenu">
+      <div class="ctx-item" id="ctxRename">✏️ Renomear</div>
+      <div class="ctx-item" id="ctxDuplicate">📋 Duplicar</div>
+      <div class="ctx-sep"></div>
+      <div class="ctx-item danger" id="ctxDelete">🗑️ Excluir</div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+      // ── STATE ──
+      let state = {
+        courses: [],
+        currentNoteId: null,
+        darkMode: false,
+        sidebarCollapsed: false,
+        rightPanelVisible: true,
+        focusMode: false,
+      };
+
+      const COURSE_COLORS = [
+        "#c1440e",
+        "#2a7d4f",
+        "#1a5fa8",
+        "#7b4da8",
+        "#c49a00",
+        "#c44e8e",
+        "#4e7bc4",
+        "#4ea87b",
+      ];
+      let selectedColor = COURSE_COLORS[0];
+      let ctxTarget = null;
+      let autosaveTimer = null;
+
+      // ── PERSISTENCE ──
+      function save() {
+        localStorage.setItem("studyflow_state", JSON.stringify(state));
+      }
+      function load() {
+        try {
+          const s = localStorage.getItem("studyflow_state");
+          if (s) state = JSON.parse(s);
+        } catch (e) {}
+      }
+
+      // ── HELPERS ──
+      function genId() {
+        return Date.now().toString(36) + Math.random().toString(36).slice(2);
+      }
+      function getCurrentNote() {
+        return state.courses
+          .flatMap((c) => c.notes)
+          .find((n) => n.id === state.currentNoteId);
+      }
+      function getCourseOfNote(nid) {
+        return state.courses.find((c) => c.notes.some((n) => n.id === nid));
+      }
+
+      function formatDate(ts) {
+        if (!ts) return "—";
+        const d = new Date(ts);
+        return d.toLocaleDateString("pt-BR", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        });
+      }
+
+      function countWords(text) {
+        const t = text.replace(/<[^>]+>/g, "").trim();
+        return t ? t.split(/\s+/).length : 0;
+      }
+
+      // ── TOAST ──
+      function toast(msg, type = "success") {
+        const el = document.createElement("div");
+        el.className = `toast ${type}`;
+        el.textContent = msg;
+        document.getElementById("toastContainer").appendChild(el);
+        requestAnimationFrame(() => {
+          el.classList.add("show");
+        });
+        setTimeout(() => {
+          el.classList.remove("show");
+          setTimeout(() => el.remove(), 350);
+        }, 2500);
+      }
+
+      // ── RENDER SIDEBAR ──
+      function renderSidebar() {
+        const list = document.getElementById("coursesList");
+        const search = document
+          .getElementById("searchInput")
+          .value.toLowerCase();
+        list.innerHTML = "";
+
+        if (!state.courses.length) {
+          list.innerHTML = `<div class="no-notes"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2H4a2 2 0 00-2 2v16a2 2 0 002 2h16a2 2 0 002-2v-8"/><path d="M18 2l4 4-10 10H8v-4L18 2z"/></svg><p>Nenhum curso ainda</p></div>`;
+          return;
+        }
+
+        state.courses.forEach((course) => {
+          const filteredNotes = search
+            ? course.notes.filter(
+                (n) =>
+                  n.title.toLowerCase().includes(search) ||
+                  (n.content || "").toLowerCase().includes(search),
+              )
+            : course.notes;
+
+          if (
+            search &&
+            !filteredNotes.length &&
+            !course.name.toLowerCase().includes(search)
+          )
+            return;
+
+          const isOpen = !search ? course.open : true;
+          const el = document.createElement("div");
+          el.className = `course-item ${isOpen ? "open" : ""}`;
+          el.innerHTML = `
+      <div class="course-header ${state.currentNoteId && getCourseOfNote(state.currentNoteId)?.id === course.id ? "active" : ""}" data-cid="${course.id}">
+        <div class="course-dot" style="background:${course.color}"></div>
+        <span class="course-name">${course.emoji || "📚"} ${course.name}</span>
+        <svg class="course-arrow" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 3l3 3 3-3"/></svg>
+      </div>
+      <div class="notes-list" data-courseid="${course.id}">
+        ${
+          filteredNotes.length
+            ? filteredNotes
+                .map(
+                  (n) => `
+          <div class="note-link ${n.id === state.currentNoteId ? "active" : ""}" data-nid="${n.id}">
+            <svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 2h12v12H2z" rx="2"/><path d="M5 6h6M5 9h4"/></svg>
+            ${n.title || "Sem título"}
+          </div>
+        `,
+                )
+                .join("")
+            : `<div class="no-notes"><p>Nenhuma nota</p></div>`
+        }
+        <div class="note-link" data-addnote="${course.id}" style="color:var(--accent);font-weight:500">
+          <svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 1v14M1 8h14"/></svg>
+          Nova nota
+        </div>
+      </div>
+    `;
+          list.appendChild(el);
+
+          // Toggle course open
+          el.querySelector(".course-header").addEventListener("click", () => {
+            course.open = !course.open;
+            save();
+            renderSidebar();
+          });
+
+          // Note clicks
+          el.querySelectorAll(".note-link[data-nid]").forEach((nl) => {
+            nl.addEventListener("click", (e) => {
+              e.stopPropagation();
+              openNote(nl.dataset.nid);
+            });
+            nl.addEventListener("contextmenu", (e) => {
+              e.preventDefault();
+              showCtxMenu(e, "note", nl.dataset.nid);
+            });
+          });
+
+          // Add note
+          const addNoteEl = el.querySelector("[data-addnote]");
+          if (addNoteEl) {
+            addNoteEl.addEventListener("click", (e) => {
+              e.stopPropagation();
+              openNewNoteModal(course.id);
+            });
+          }
+
+          // Course context menu
+          el.querySelector(".course-header").addEventListener(
+            "contextmenu",
+            (e) => {
+              e.preventDefault();
+              showCtxMenu(e, "course", course.id);
+            },
+          );
+        });
+      }
+
+      // ── OPEN NOTE ──
+      function openNote(nid) {
+        const note = state.courses
+          .flatMap((c) => c.notes)
+          .find((n) => n.id === nid);
+        if (!note) return;
+        state.currentNoteId = nid;
+        save();
+
+        document.getElementById("welcomeScreen").classList.add("hidden");
+        document.getElementById("noteEditor").classList.remove("hidden");
+
+        // Set content
+        document.getElementById("noteTitleInput").value = note.title || "";
+        document.getElementById("editorContent").innerHTML = note.content || "";
+
+        // Breadcrumb
+        const course = getCourseOfNote(nid);
+        document.getElementById("breadcrumb").innerHTML = `
+    <span>${course?.emoji || "📚"} ${course?.name || ""}</span>
+    <span class="bc-sep">/</span>
+    <span class="bc-current">${note.title || "Sem título"}</span>
+  `;
+
+        // Subject tag
+        const tag = document.getElementById("noteSubjectTag");
+        tag.textContent = `${course?.emoji || "📚"} ${course?.name || ""}`;
+        tag.style.background = hexToRgba(course?.color || "#ccc", 0.12);
+        tag.style.color = course?.color || "#666";
+
+        // Meta
+        document.getElementById("noteDate").textContent = formatDate(
+          note.createdAt,
+        );
+
+        // Tasks, tags, priority
+        renderTasks();
+        renderTags();
+        renderPriority();
+        updateStats();
+        updateTOC();
+        updateProgress();
+
+        renderSidebar();
+      }
+
+      function hexToRgba(hex, a) {
+        const r = parseInt(hex.slice(1, 3), 16);
+        const g = parseInt(hex.slice(3, 5), 16);
+        const b = parseInt(hex.slice(5, 7), 16);
+        return `rgba(${r},${g},${b},${a})`;
+      }
+
+      // ── AUTOSAVE ──
+      function scheduleAutosave() {
+        const dot = document.getElementById("autosaveDot2");
+        const lbl = document.getElementById("autosaveLabel");
+        dot.classList.add("saving");
+        lbl.textContent = "Salvando...";
+        clearTimeout(autosaveTimer);
+        autosaveTimer = setTimeout(() => {
+          const note = getCurrentNote();
+          if (!note) return;
+          note.content = document.getElementById("editorContent").innerHTML;
+          note.title = document.getElementById("noteTitleInput").value;
+          note.updatedAt = Date.now();
+          save();
+          renderSidebar();
+          updateStats();
+          updateTOC();
+          dot.classList.remove("saving");
+          lbl.textContent = "Salvo";
+        }, 800);
+      }
+
+      // ── STATS ──
+      function updateStats() {
+        const el = document.getElementById("editorContent");
+        const text = el.innerText || "";
+        const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+        const chars = text.length;
+        const lines = text.split("\n").length;
+        const paras = (text.match(/\n\n+/g) || []).length + 1;
+        document.getElementById("statWords").textContent = words;
+        document.getElementById("statChars").textContent = chars;
+        document.getElementById("statLines").textContent = lines;
+        document.getElementById("statParas").textContent = paras;
+        const readMin = Math.max(1, Math.round(words / 200));
+        document.getElementById("noteReadTime").textContent =
+          `${readMin} min de leitura`;
+      }
+
+      // ── TOC ──
+      function updateTOC() {
+        const el = document.getElementById("editorContent");
+        const headings = el.querySelectorAll("h1,h2,h3");
+        const toc = document.getElementById("tocList");
+        toc.innerHTML = "";
+        headings.forEach((h) => {
+          const li = document.createElement("li");
+          li.className = `toc-item ${h.tagName.toLowerCase()}`;
+          li.textContent = h.textContent;
+          li.onclick = () => h.scrollIntoView({ behavior: "smooth" });
+          toc.appendChild(li);
+        });
+        if (!headings.length)
+          toc.innerHTML =
+            '<li class="toc-item" style="opacity:.4">Nenhum título</li>';
+      }
+
+      // ── PROGRESS ──
+      function updateProgress() {
+        const course = getCourseOfNote(state.currentNoteId);
+        if (!course) return;
+        const total = course.notes.length;
+        const done = course.notes.filter((n) => n.done).length;
+        const pct = total ? Math.round((done / total) * 100) : 0;
+        document.getElementById("progressFill").style.width = pct + "%";
+        document.getElementById("progressLabel").textContent = pct + "%";
+        document.getElementById("progressCount").textContent =
+          `${done}/${total} notas`;
+      }
+
+      // ── TASKS ──
+      function renderTasks() {
+        const note = getCurrentNote();
+        if (!note) return;
+        if (!note.tasks) note.tasks = [];
+        const el = document.getElementById("tasksList");
+        el.innerHTML = "";
+        note.tasks.forEach((t, i) => {
+          const div = document.createElement("div");
+          div.className = "task-item";
+          div.innerHTML = `<input type="checkbox" ${t.done ? "checked" : ""}><span class="task-text ${t.done ? "done" : ""}">${t.text}</span>`;
+          div.querySelector("input").onchange = (e) => {
+            t.done = e.target.checked;
+            save();
+            renderTasks();
+            updateProgress();
+          };
+          el.appendChild(div);
+        });
+      }
+
+      document.getElementById("taskAddBtn").addEventListener("click", () => {
+        const inp = document.getElementById("taskInput");
+        const val = inp.value.trim();
+        if (!val) return;
+        const note = getCurrentNote();
+        if (!note) {
+          toast("Abra uma nota primeiro", "error");
+          return;
+        }
+        if (!note.tasks) note.tasks = [];
+        note.tasks.push({ text: val, done: false });
+        inp.value = "";
+        save();
+        renderTasks();
+      });
+      document.getElementById("taskInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") document.getElementById("taskAddBtn").click();
+      });
+
+      // ── TAGS ──
+      function renderTags() {
+        const note = getCurrentNote();
+        const list = document.getElementById("tagList");
+        list.innerHTML = "";
+        if (note && note.tags) {
+          note.tags.forEach((tag) => {
+            const el = document.createElement("div");
+            el.className = "tag";
+            el.innerHTML = `${tag} <span onclick="removeTag('${tag}')" style="cursor:pointer;opacity:.5">×</span>`;
+            list.appendChild(el);
+          });
+        }
+        const addBtn = document.createElement("button");
+        addBtn.className = "tag-add-btn";
+        addBtn.id = "addTagBtn";
+        addBtn.textContent = "+ Tag";
+        addBtn.onclick = addTag;
+        list.appendChild(addBtn);
+      }
+
+      function addTag() {
+        const note = getCurrentNote();
+        if (!note) {
+          toast("Abra uma nota primeiro", "error");
+          return;
+        }
+        const tag = prompt("Nome da tag:");
+        if (!tag) return;
+        if (!note.tags) note.tags = [];
+        if (!note.tags.includes(tag)) {
+          note.tags.push(tag);
+          save();
+          renderTags();
+        }
+      }
+
+      window.removeTag = function (tag) {
+        const note = getCurrentNote();
+        if (!note) return;
+        note.tags = (note.tags || []).filter((t) => t !== tag);
+        save();
+        renderTags();
+      };
+
+      // ── PRIORITY ──
+      function renderPriority() {
+        const note = getCurrentNote();
+        document.querySelectorAll(".priority-badge").forEach((b) => {
+          b.classList.toggle("sel", note && note.priority === b.dataset.pri);
+        });
+      }
+
+      document.querySelectorAll(".priority-badge").forEach((b) => {
+        b.onclick = () => {
+          const note = getCurrentNote();
+          if (!note) return;
+          note.priority = b.dataset.pri;
+          save();
+          renderPriority();
+          toast(`Prioridade: ${b.textContent}`);
+        };
+      });
+
+      // ── TOOLBAR ──
+      document.querySelectorAll(".tb-btn[data-cmd]").forEach((btn) => {
+        btn.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+          const cmd = btn.dataset.cmd;
+          const val = btn.dataset.val || null;
+          document.execCommand(cmd, false, val);
+          document.getElementById("editorContent").focus();
+          scheduleAutosave();
+        });
+      });
+
+      document
+        .getElementById("insertTableBtn")
+        .addEventListener("click", () => {
+          const rows = parseInt(prompt("Número de linhas:", "3") || 3);
+          const cols = parseInt(prompt("Número de colunas:", "3") || 3);
+          if (!rows || !cols) return;
+          let html =
+            "<table><thead><tr>" +
+            Array(cols).fill("<th>Cabeçalho</th>").join("") +
+            "</tr></thead><tbody>";
+          for (let r = 0; r < rows - 1; r++) {
+            html += "<tr>" + Array(cols).fill("<td>—</td>").join("") + "</tr>";
+          }
+          html += "</tbody></table><p></p>";
+          document.execCommand("insertHTML", false, html);
+          scheduleAutosave();
+        });
+
+      document
+        .getElementById("insertChecklistBtn")
+        .addEventListener("click", () => {
+          document.execCommand(
+            "insertHTML",
+            false,
+            '<p><input type="checkbox"> Tarefa</p>',
+          );
+          scheduleAutosave();
+        });
+
+      document.getElementById("insertHrBtn").addEventListener("click", () => {
+        document.execCommand("insertHTML", false, "<hr>");
+        scheduleAutosave();
+      });
+
+      // ── EDITOR EVENTS ──
+      const editor = document.getElementById("editorContent");
+      editor.addEventListener("input", scheduleAutosave);
+      editor.addEventListener("keyup", () => {
+        updateStats();
+        updateTOC();
+      });
+
+      document
+        .getElementById("noteTitleInput")
+        .addEventListener("input", (e) => {
+          const note = getCurrentNote();
+          if (note) {
+            note.title = e.target.value;
+            document
+              .getElementById("breadcrumb")
+              .querySelector(".bc-current").textContent =
+              note.title || "Sem título";
+            scheduleAutosave();
+          }
+        });
+
+      // ── THEME ──
+      function applyTheme() {
+        document.documentElement.setAttribute(
+          "data-theme",
+          state.darkMode ? "dark" : "light",
+        );
+        document.getElementById("themeLabel").textContent = state.darkMode
+          ? "Modo Claro"
+          : "Modo Escuro";
+        const icon = document.getElementById("themeIcon");
+        icon.innerHTML = state.darkMode
+          ? '<path d="M8 3a5 5 0 100 10 5 5 0 000-10zm-7 5h2m10 0h2M8 1v2M8 13v2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3"/>'
+          : '<path d="M12 3a6 6 0 01-9 9 6 6 0 109-9z"/>';
+      }
+
+      document.getElementById("themeBtn").addEventListener("click", () => {
+        state.darkMode = !state.darkMode;
+        save();
+        applyTheme();
+        toast(
+          state.darkMode ? "🌙 Modo escuro ativado" : "☀️ Modo claro ativado",
+          "info",
+        );
+      });
+
+      // ── SIDEBAR COLLAPSE ──
+      document.getElementById("collapseBtn").addEventListener("click", () => {
+        state.sidebarCollapsed = !state.sidebarCollapsed;
+        const sb = document.getElementById("sidebar");
+        sb.classList.toggle("collapsed", state.sidebarCollapsed);
+        const btn = document.getElementById("collapseBtn");
+        btn.style.transform = state.sidebarCollapsed ? "rotate(180deg)" : "";
+        save();
+      });
+
+      // ── RIGHT PANEL ──
+      document.getElementById("panelBtn").addEventListener("click", () => {
+        state.rightPanelVisible = !state.rightPanelVisible;
+        document
+          .getElementById("rightPanel")
+          .classList.toggle("hidden", !state.rightPanelVisible);
+        document
+          .getElementById("panelBtn")
+          .classList.toggle("active", state.rightPanelVisible);
+        save();
+      });
+
+      // ── FOCUS MODE ──
+      document.getElementById("focusBtn").addEventListener("click", () => {
+        state.focusMode = !state.focusMode;
+        document.body.classList.toggle("focus-mode", state.focusMode);
+        if (state.focusMode)
+          toast("Modo foco ativado — pressione ESC para sair", "info");
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && state.focusMode) {
+          state.focusMode = false;
+          document.body.classList.remove("focus-mode");
+        }
+      });
+
+      // ── NEW COURSE MODAL ──
+      function openNewCourseModal() {
+        document.getElementById("courseNameInput").value = "";
+        document.getElementById("courseEmojiInput").value = "";
+        document.getElementById("newCourseModal").classList.add("open");
+        setTimeout(
+          () => document.getElementById("courseNameInput").focus(),
+          100,
+        );
+      }
+
+      // Color picker
+      const cpRow = document.getElementById("colorPicker");
+      COURSE_COLORS.forEach((c) => {
+        const dot = document.createElement("div");
+        dot.className = "color-dot" + (c === selectedColor ? " sel" : "");
+        dot.style.background = c;
+        dot.onclick = () => {
+          selectedColor = c;
+          cpRow
+            .querySelectorAll(".color-dot")
+            .forEach((d) => d.classList.remove("sel"));
+          dot.classList.add("sel");
+        };
+        cpRow.appendChild(dot);
+      });
+
+      document
+        .getElementById("newCourseBtn")
+        .addEventListener("click", openNewCourseModal);
+      document
+        .getElementById("welcomeNewCourse")
+        .addEventListener("click", openNewCourseModal);
+      document
+        .getElementById("cancelCourseBtn")
+        .addEventListener("click", () => {
+          document.getElementById("newCourseModal").classList.remove("open");
+        });
+      document.getElementById("saveCourseBtn").addEventListener("click", () => {
+        const name = document.getElementById("courseNameInput").value.trim();
+        if (!name) {
+          toast("Digite o nome do curso", "error");
+          return;
+        }
+        const emoji =
+          document.getElementById("courseEmojiInput").value.trim() || "📚";
+        const course = {
+          id: genId(),
+          name,
+          emoji,
+          color: selectedColor,
+          open: true,
+          notes: [],
+        };
+        state.courses.push(course);
+        save();
+        renderSidebar();
+        document.getElementById("newCourseModal").classList.remove("open");
+        toast(`Curso "${name}" criado!`);
+      });
+      document
+        .getElementById("courseNameInput")
+        .addEventListener("keydown", (e) => {
+          if (e.key === "Enter")
+            document.getElementById("saveCourseBtn").click();
+        });
+
+      // ── NEW NOTE MODAL ──
+      function openNewNoteModal(preselectedCourseId) {
+        const sel = document.getElementById("noteCourseSelect");
+        sel.innerHTML = state.courses
+          .map(
+            (c) =>
+              `<option value="${c.id}" ${c.id === preselectedCourseId ? "selected" : ""}>${c.emoji} ${c.name}</option>`,
+          )
+          .join("");
+        document.getElementById("noteNameInput").value = "";
+        document.getElementById("newNoteModal").classList.add("open");
+        setTimeout(() => document.getElementById("noteNameInput").focus(), 100);
+      }
+
+      document.getElementById("newNoteBtn").addEventListener("click", () => {
+        if (!state.courses.length) {
+          toast("Crie um curso primeiro", "error");
+          return;
+        }
+        openNewNoteModal();
+      });
+      document
+        .getElementById("welcomeNewNote")
+        .addEventListener("click", () => {
+          if (!state.courses.length) {
+            openNewCourseModal();
+            return;
+          }
+          openNewNoteModal();
+        });
+      document.getElementById("cancelNoteBtn").addEventListener("click", () => {
+        document.getElementById("newNoteModal").classList.remove("open");
+      });
+      document.getElementById("saveNoteBtn").addEventListener("click", () => {
+        const title = document.getElementById("noteNameInput").value.trim();
+        const cid = document.getElementById("noteCourseSelect").value;
+        if (!title) {
+          toast("Digite o título da nota", "error");
+          return;
+        }
+        const course = state.courses.find((c) => c.id === cid);
+        if (!course) return;
+        const note = {
+          id: genId(),
+          title,
+          content: "",
+          tags: [],
+          tasks: [],
+          priority: "med",
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+        };
+        course.notes.push(note);
+        course.open = true;
+        save();
+        renderSidebar();
+        document.getElementById("newNoteModal").classList.remove("open");
+        openNote(note.id);
+        toast(`Nota "${title}" criada!`);
+        setTimeout(() => document.getElementById("editorContent").focus(), 100);
+      });
+      document
+        .getElementById("noteNameInput")
+        .addEventListener("keydown", (e) => {
+          if (e.key === "Enter") document.getElementById("saveNoteBtn").click();
+        });
+
+      // Close modals on overlay click
+      document.querySelectorAll(".modal-overlay").forEach((overlay) => {
+        overlay.addEventListener("click", (e) => {
+          if (e.target === overlay) overlay.classList.remove("open");
+        });
+      });
+
+      // ── SEARCH ──
+      document
+        .getElementById("searchInput")
+        .addEventListener("input", renderSidebar);
+
+      // ── CONTEXT MENU ──
+      function showCtxMenu(e, type, id) {
+        ctxTarget = { type, id };
+        const menu = document.getElementById("ctxMenu");
+        menu.classList.add("open");
+        menu.style.left = Math.min(e.clientX, window.innerWidth - 180) + "px";
+        menu.style.top = Math.min(e.clientY, window.innerHeight - 120) + "px";
+      }
+      document.addEventListener("click", () =>
+        document.getElementById("ctxMenu").classList.remove("open"),
+      );
+
+      document.getElementById("ctxRename").addEventListener("click", () => {
+        if (!ctxTarget) return;
+        if (ctxTarget.type === "note") {
+          const note = state.courses
+            .flatMap((c) => c.notes)
+            .find((n) => n.id === ctxTarget.id);
+          if (!note) return;
+          const name = prompt("Novo nome:", note.title);
+          if (name) {
+            note.title = name;
+            save();
+            renderSidebar();
+            if (state.currentNoteId === note.id) openNote(note.id);
+          }
+        } else {
+          const course = state.courses.find((c) => c.id === ctxTarget.id);
+          if (!course) return;
+          const name = prompt("Novo nome:", course.name);
+          if (name) {
+            course.name = name;
+            save();
+            renderSidebar();
+          }
+        }
+      });
+
+      document.getElementById("ctxDuplicate").addEventListener("click", () => {
+        if (!ctxTarget || ctxTarget.type !== "note") return;
+        const note = state.courses
+          .flatMap((c) => c.notes)
+          .find((n) => n.id === ctxTarget.id);
+        const course = getCourseOfNote(ctxTarget.id);
+        if (!note || !course) return;
+        const dup = JSON.parse(JSON.stringify(note));
+        dup.id = genId();
+        dup.title = dup.title + " (cópia)";
+        dup.createdAt = Date.now();
+        dup.updatedAt = Date.now();
+        course.notes.push(dup);
+        save();
+        renderSidebar();
+        toast("Nota duplicada!");
+      });
+
+      document.getElementById("ctxDelete").addEventListener("click", () => {
+        if (!ctxTarget) return;
+        if (ctxTarget.type === "note") {
+          if (!confirm("Excluir esta nota?")) return;
+          state.courses.forEach((c) => {
+            c.notes = c.notes.filter((n) => n.id !== ctxTarget.id);
+          });
+          if (state.currentNoteId === ctxTarget.id) {
+            state.currentNoteId = null;
+            document.getElementById("noteEditor").classList.add("hidden");
+            document.getElementById("welcomeScreen").classList.remove("hidden");
+          }
+        } else {
+          if (!confirm("Excluir este curso e todas as suas notas?")) return;
+          state.courses = state.courses.filter((c) => c.id !== ctxTarget.id);
+          state.currentNoteId = null;
+          document.getElementById("noteEditor").classList.add("hidden");
+          document.getElementById("welcomeScreen").classList.remove("hidden");
+        }
+        save();
+        renderSidebar();
+        toast("Excluído com sucesso");
+      });
+
+      // ── EXPORT ──
+      document.getElementById("exportBtn").addEventListener("click", () => {
+        const note = getCurrentNote();
+        if (!note) {
+          toast("Abra uma nota para exportar", "error");
+          return;
+        }
+        const course = getCourseOfNote(state.currentNoteId);
+        const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>${note.title}</title>
+  <style>body{font-family:Georgia,serif;max-width:720px;margin:60px auto;line-height:1.8;color:#1a1714;padding:0 24px}
+  h1{font-size:32px;margin-bottom:4px}h2{font-size:22px;margin-top:28px}h3{font-size:18px}
+  blockquote{border-left:3px solid #c1440e;padding:8px 16px;color:#666;font-style:italic}
+  code{background:#f0ede8;padding:2px 6px;border-radius:4px;font-family:monospace}
+  pre{background:#f0ede8;padding:16px;border-radius:8px;overflow-x:auto}
+  table{width:100%;border-collapse:collapse}th,td{border:1px solid #d8d2c8;padding:8px 12px}th{background:#f5f2ee}
+  .meta{color:#9a908a;font-size:13px;margin-bottom:32px}</style></head>
+  <body><h1>${note.title || "Sem título"}</h1>
+  <p class="meta">${course?.emoji || ""} ${course?.name || ""} • ${formatDate(note.createdAt)}</p>
+  ${note.content || "<p><em>Nota vazia</em></p>"}</body></html>`;
+        const blob = new Blob([html], { type: "text/html" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download =
+          (note.title || "nota").replace(/[^a-zA-Z0-9]/g, "_") + ".html";
+        a.click();
+        toast("Nota exportada como HTML!");
+      });
+
+      // ── KEYBOARD SHORTCUTS ──
+      document.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === "n") {
+          e.preventDefault();
+          document.getElementById("newNoteBtn").click();
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key === "k") {
+          e.preventDefault();
+          document.getElementById("searchInput").focus();
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key === "\\") {
+          e.preventDefault();
+          document.getElementById("panelBtn").click();
+        }
+        if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === "F") {
+          e.preventDefault();
+          document.getElementById("focusBtn").click();
+        }
+      });
+
+      // ── SAMPLE DATA ──
+      function loadSampleData() {
+        if (state.courses.length) return;
+        state.courses = [
+          {
+            id: genId(),
+            name: "Programação Python",
+            emoji: "🐍",
+            color: "#2a7d4f",
+            open: true,
+            notes: [
+              {
+                id: genId(),
+                title: "Aula 01 — Introdução",
+                content: `<h2>O que é Python?</h2><p>Python é uma linguagem de programação <strong>interpretada</strong>, de alto nível e de propósito geral. Foi criada por Guido van Rossum e lançada em 1991.</p><h3>Características principais</h3><ul><li>Sintaxe simples e legível</li><li>Tipagem dinâmica</li><li>Suporte a múltiplos paradigmas</li><li>Grande biblioteca padrão</li></ul><blockquote>Python é uma linguagem onde você consegue resolver problemas complexos em menos linhas de código.</blockquote><h3>Primeiro Programa</h3><pre><code>print("Olá, Mundo!")
+# Saída: Olá, Mundo!</code></pre>`,
+                tags: ["introdução", "básico"],
+                tasks: [
+                  { text: "Instalar Python 3.12", done: true },
+                  { text: "Instalar VS Code", done: true },
+                  { text: "Fazer exercícios do capítulo 1", done: false },
+                ],
+                priority: "med",
+                createdAt: Date.now() - 86400000 * 3,
+                updatedAt: Date.now() - 86400000 * 2,
+              },
+              {
+                id: genId(),
+                title: "Aula 02 — Variáveis e Tipos",
+                content: `<h2>Tipos de Dados em Python</h2><p>Python tem vários tipos de dados embutidos:</p><table><thead><tr><th>Tipo</th><th>Exemplo</th><th>Descrição</th></tr></thead><tbody><tr><td>int</td><td>42</td><td>Número inteiro</td></tr><tr><td>float</td><td>3.14</td><td>Número decimal</td></tr><tr><td>str</td><td>"hello"</td><td>Texto</td></tr><tr><td>bool</td><td>True</td><td>Verdadeiro/Falso</td></tr></tbody></table>`,
+                tags: ["variáveis", "tipos"],
+                tasks: [],
+                priority: "low",
+                createdAt: Date.now() - 86400000 * 2,
+                updatedAt: Date.now() - 86400000,
+              },
+            ],
+          },
+          {
+            id: genId(),
+            name: "Matemática",
+            emoji: "📐",
+            color: "#1a5fa8",
+            open: false,
+            notes: [
+              {
+                id: genId(),
+                title: "Aula 01 — Limites",
+                content: `<h2>Conceito de Limite</h2><p>O limite é um dos conceitos fundamentais do cálculo. Formalmente, dizemos que o limite de f(x) quando x → a é L.</p><blockquote>lim(x→a) f(x) = L</blockquote><p>Isso significa que à medida que x se aproxima de a, f(x) se aproxima de L.</p>`,
+                tags: ["cálculo", "limites"],
+                tasks: [{ text: "Resolver lista de exercícios", done: false }],
+                priority: "high",
+                createdAt: Date.now() - 86400000 * 5,
+                updatedAt: Date.now() - 86400000 * 4,
+              },
+            ],
+          },
+        ];
+        state.currentNoteId = state.courses[0].notes[0].id;
+        save();
+      }
+
+      // ── INIT ──
+      function init() {
+        load();
+        loadSampleData();
+        applyTheme();
+
+        const sb = document.getElementById("sidebar");
+        sb.classList.toggle("collapsed", state.sidebarCollapsed);
+        if (state.sidebarCollapsed) {
+          document.getElementById("collapseBtn").style.transform =
+            "rotate(180deg)";
+        }
+        document
+          .getElementById("rightPanel")
+          .classList.toggle("hidden", !state.rightPanelVisible);
+        document
+          .getElementById("panelBtn")
+          .classList.toggle("active", state.rightPanelVisible);
+
+        renderSidebar();
+
+        if (state.currentNoteId) {
+          openNote(state.currentNoteId);
+        }
+
+        // Toast shortcuts hint after delay
+        setTimeout(
+          () =>
+            toast(
+              "Dica: Ctrl+N nova nota • Ctrl+K buscar • Ctrl+\\ painel",
+              "info",
+            ),
+          1500,
+        );
+      }
+
+      init();
+    </script>
+  </body>
+</html>
